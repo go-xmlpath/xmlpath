@@ -3,6 +3,7 @@ package xmlpath
 import (
 	"golang.org/x/net/html"
 	"encoding/xml"
+	"fmt"
 	"io"
 	"strings"
 )
@@ -57,6 +58,11 @@ func (node *Node) String() string {
 		return node.attr
 	}
 	return string(node.Bytes())
+}
+
+// GoString formats the node without following links back into the document.
+func (node Node) GoString() string {
+	return fmt.Sprintf("xmlpath.Node{kind:%d, name:%#v, attr:%q, text:%#v}", node.kind, node.name, node.attr, node.text)
 }
 
 // Bytes returns the string value of node as a byte slice.
