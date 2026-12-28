@@ -3,6 +3,7 @@ package xmlpath_test
 import (
 	"bytes"
 	"encoding/xml"
+	"io"
 	"testing"
 
 	. "gopkg.in/check.v1"
@@ -504,3 +505,10 @@ var instancesXml = []byte(`
   </reservationSet>
 </DescribeInstancesResponse>
 `)
+
+func (s *BasicSuite) TestParseWithoutDocumentElement(c *C) {
+	for _, input := range []string{"", " \n\t", "<?xml version=\"1.0\"?><!-- comment -->"} {
+		_, err := xmlpath.Parse(strings.NewReader(input))
+		c.Check(err, Equals, io.EOF)
+	}
+}
