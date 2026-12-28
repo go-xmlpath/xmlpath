@@ -165,15 +165,17 @@ func (node *Node) contains(s string) (ok bool) {
 }
 
 // Parse reads an xml document from r, parses it, and returns its root node.
+// It returns io.EOF if the input contains no document element.
 func Parse(r io.Reader) (*Node, error) {
 	return ParseDecoder(xml.NewDecoder(r))
 }
 
 // ParseDecoder parses the xml document being decoded by d and returns
-// its root node.
+// its root node. It returns io.EOF if there is no document element.
 func ParseDecoder(d *xml.Decoder) (*Node, error) {
 	var nodes []Node
 	var text []byte
+	var haveElement bool
 
 	// The root node.
 	nodes = append(nodes, Node{kind: startNode})
@@ -192,6 +194,7 @@ func ParseDecoder(d *xml.Decoder) (*Node, error) {
 				kind: endNode,
 			})
 		case xml.StartElement:
+			haveElement = true
 			nodes = append(nodes, Node{
 				kind: startNode,
 				name: t.Name,
@@ -226,6 +229,10 @@ func ParseDecoder(d *xml.Decoder) (*Node, error) {
 				text: text[texti : texti+len(t.Inst)],
 			})
 		}
+	}
+
+	if !haveElement {
+		return nil, io.EOF
 	}
 
 	// Close the root node.
